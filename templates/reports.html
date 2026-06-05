@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PentestKit — Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b12;--bg1:#0d1117;--bg2:#111820;--bg3:#161e2a;
+  --card:#0f1621;--card2:#141c28;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --txt:#e8eaf0;--txt2:#8b95a8;--txt3:#525e72;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-glow:rgba(59,130,246,.2);
+  --crit:#f87171;--high:#fb923c;--med:#fbbf24;--low:#34d399;--info:#94a3b8;
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --r:10px;--r-sm:6px;
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;
+  padding:0 2.5rem;height:60px;background:rgba(8,11,18,.9);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:.65rem;font-family:var(--mono);
+  font-size:.85rem;font-weight:600}
+.nav-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.nav-links{display:flex;gap:2rem;margin-left:auto;align-items:center}
+.nav-links a{font-size:.82rem;color:var(--txt2);font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--txt)}
+.nav-links a.active{color:var(--txt)}
+.nav-badge{font-family:var(--mono);font-size:.67rem;font-weight:600;
+  background:var(--accent-glow);border:1px solid rgba(59,130,246,.3);
+  color:var(--accent2);padding:.2rem .6rem;border-radius:20px}
+
+.page{padding:5rem 2.5rem 3rem;max-width:1100px;margin:0 auto}
+
+.page-header{margin-bottom:2.5rem}
+.page-header h1{font-size:1.8rem;font-weight:700;margin-bottom:.4rem}
+.page-header p{font-size:.9rem;color:var(--txt2);line-height:1.6}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.tab-btn{font-family:var(--mono);font-size:.75rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;
+  padding:.7rem 1.4rem;background:transparent;border:none;
+  color:var(--txt3);border-bottom:2px solid transparent;
+  cursor:pointer;transition:all .15s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--txt2)}
+.tab-btn.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* Report cards */
+.reports-grid{display:flex;flex-direction:column;gap:.75rem}
+.report-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.25rem 1.5rem;
+  display:flex;align-items:center;gap:1.25rem;
+  transition:border-color .2s;
+}
+.report-card:hover{border-color:var(--border2)}
+.report-icon{
+  width:42px;height:42px;flex-shrink:0;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.report-info{flex:1;min-width:0}
+.report-target{font-family:var(--mono);font-size:.78rem;color:var(--accent2);
+  margin-bottom:.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.report-meta{font-size:.78rem;color:var(--txt3)}
+.report-meta span{margin-right:1rem}
+.report-badges{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.45rem}
+.rbadge{font-family:var(--mono);font-size:.6rem;font-weight:700;
+  padding:.18rem .5rem;border-radius:3px;letter-spacing:.05em}
+.rbadge.critical{background:rgba(248,113,113,.12);color:var(--crit);border:1px solid rgba(248,113,113,.2)}
+.rbadge.high    {background:rgba(251,146,60,.1); color:var(--high);border:1px solid rgba(251,146,60,.2)}
+.rbadge.medium  {background:rgba(251,191,36,.1); color:var(--med); border:1px solid rgba(251,191,36,.2)}
+.rbadge.low     {background:rgba(52,211,153,.08);color:var(--low); border:1px solid rgba(52,211,153,.15)}
+.rbadge.clean   {background:rgba(52,211,153,.08);color:var(--low); border:1px solid rgba(52,211,153,.15)}
+.report-actions{display:flex;gap:.5rem;flex-shrink:0}
+.btn-dl{
+  font-family:var(--mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.04em;padding:.45rem 1rem;
+  background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);
+  cursor:pointer;transition:all .15s;
+}
+.btn-dl:hover{background:#2563eb}
+.btn-view{
+  font-family:var(--mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.04em;padding:.45rem .9rem;
+  background:var(--card2);color:var(--txt2);border:1px solid var(--border2);
+  border-radius:var(--r-sm);cursor:pointer;transition:all .15s;
+}
+.btn-view:hover{color:var(--txt);border-color:var(--accent)}
+
+/* Empty state */
+.empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1rem;padding:5rem 2rem;
+  color:var(--txt3);text-align:center;
+}
+.empty-icon{font-size:3rem;opacity:.3}
+.empty-title{font-family:var(--mono);font-size:.8rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase}
+.empty-sub{font-size:.85rem;max-width:300px;line-height:1.6}
+.empty-cta{
+  display:inline-block;margin-top:.5rem;
+  font-family:var(--mono);font-size:.75rem;font-weight:600;
+  padding:.6rem 1.25rem;background:var(--accent);color:#fff;
+  border-radius:var(--r-sm);transition:background .15s;
+}
+.empty-cta:hover{background:#2563eb;text-decoration:none}
+
+/* Stats summary bar */
+.stats-bar{
+  display:flex;gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin-bottom:2rem;
+}
+.stat-box{background:var(--card);padding:1rem 1.25rem;flex:1;text-align:center}
+.stat-n{font-family:var(--mono);font-size:1.6rem;font-weight:700;line-height:1;margin-bottom:.25rem}
+.stat-l{font-family:var(--mono);font-size:.6rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--txt3)}
+.stat-box.s-crit .stat-n{color:var(--crit)}
+.stat-box.s-high .stat-n{color:var(--high)}
+.stat-box.s-med  .stat-n{color:var(--med)}
+.stat-box.s-ok   .stat-n{color:var(--low)}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  z-index:200;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--r);width:90%;max-width:680px;
+  max-height:85vh;overflow-y:auto;
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--card);z-index:1;
+}
+.modal-title{font-size:1rem;font-weight:600}
+.modal-close{
+  background:transparent;border:none;color:var(--txt3);
+  font-size:1.2rem;cursor:pointer;padding:.25rem;transition:color .15s;
+}
+.modal-close:hover{color:var(--txt)}
+.modal-body{padding:1.5rem}
+
+/* Finding list in modal */
+.m-finding{
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  margin-bottom:.65rem;overflow:hidden;
+}
+.m-fhdr{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.65rem 1rem;background:var(--card2);
+  cursor:pointer;
+}
+.m-sev{
+  font-family:var(--mono);font-size:.6rem;font-weight:700;
+  letter-spacing:.08em;padding:.2rem .55rem;border-radius:3px;flex-shrink:0;
+}
+.m-sev.critical{background:rgba(248,113,113,.12);color:var(--crit);border:1px solid rgba(248,113,113,.2)}
+.m-sev.high    {background:rgba(251,146,60,.1); color:var(--high);border:1px solid rgba(251,146,60,.2)}
+.m-sev.medium  {background:rgba(251,191,36,.1); color:var(--med); border:1px solid rgba(251,191,36,.2)}
+.m-sev.low     {background:rgba(52,211,153,.08);color:var(--low); border:1px solid rgba(52,211,153,.15)}
+.m-sev.info    {background:rgba(148,163,184,.08);color:var(--info);border:1px solid rgba(148,163,184,.15)}
+.m-name{font-size:.82rem;font-weight:500;flex:1}
+.m-body{display:none;padding:.85rem 1rem;border-top:1px solid var(--border);font-size:.8rem;color:var(--txt2);line-height:1.7}
+.m-body.open{display:block}
+.m-fix{margin-top:.5rem;padding:.6rem .85rem;background:rgba(52,211,153,.04);
+  border:1px solid rgba(52,211,153,.15);border-left:2px solid var(--low);
+  border-radius:var(--r-sm);font-size:.78rem;color:rgba(52,211,153,.8);line-height:1.7}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-icon">🛡</div> PentestKit
+  </div>
+  <div class="nav-links">
+    <a href="/">Scanner</a>
+    <a href="/docs">Docs</a>
+    <a href="/reports" class="active">Reports</a>
+    <span class="nav-badge"></span>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Scan Reports</h1>
+    <p>All scans performed in this session. Download PDF reports or review findings inline.</p>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar" id="statsBar" style="display:none">
+    <div class="stat-box"><div class="stat-n" id="stTotal">0</div><div class="stat-l">Scans</div></div>
+    <div class="stat-box s-crit"><div class="stat-n" id="stCrit">0</div><div class="stat-l">Critical</div></div>
+    <div class="stat-box s-high"><div class="stat-n" id="stHigh">0</div><div class="stat-l">High</div></div>
+    <div class="stat-box s-med"><div class="stat-n" id="stMed">0</div><div class="stat-l">Medium</div></div>
+    <div class="stat-box s-ok"><div class="stat-n" id="stClean">0</div><div class="stat-l">Clean</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('all',this)">All Scans</button>
+    <button class="tab-btn" onclick="switchTab('vuln',this)">Vulnerable</button>
+    <button class="tab-btn" onclick="switchTab('clean',this)">Clean</button>
+  </div>
+
+  <div id="tab-all" class="tab-pane active">
+    <div class="reports-grid" id="reportsList">
+      <div class="empty" id="emptyState">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No reports yet</div>
+        <div class="empty-sub">Run a scan from the scanner page — completed scans will appear here.</div>
+        <a href="/" class="empty-cta">← Go to Scanner</a>
+      </div>
+    </div>
+  </div>
+  <div id="tab-vuln" class="tab-pane">
+    <div class="reports-grid" id="reportsListVuln">
+      <div class="empty"><div class="empty-icon">✅</div>
+        <div class="empty-title">No vulnerable scans</div>
+        <div class="empty-sub">No scans with vulnerabilities or exposures yet.</div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-clean" class="tab-pane">
+    <div class="reports-grid" id="reportsListClean">
+      <div class="empty"><div class="empty-icon">🎯</div>
+        <div class="empty-title">No clean scans yet</div>
+        <div class="empty-sub">Scans with zero vulnerabilities will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: findings viewer -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Scan Findings</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// Load scans from sessionStorage (populated by the scanner page)
+const SCANS_KEY = 'pentestkit_scans';
+
+function loadScans() {
+  try { return JSON.parse(sessionStorage.getItem(SCANS_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveScans(scans) {
+  sessionStorage.setItem(SCANS_KEY, JSON.stringify(scans));
+}
+
+// Called from scanner page after scan completes
+window.addScanReport = function(scanData) {
+  const scans = loadScans();
+  scans.unshift(scanData);
+  if (scans.length > 50) scans.pop();
+  saveScans(scans);
+};
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+const SEV_COLORS = {critical:'#f87171',high:'#fb923c',medium:'#fbbf24',low:'#34d399',info:'#94a3b8'};
+
+function renderCard(scan) {
+  const s = scan.summary || {};
+  const risk = s.by_severity?.critical > 0 ? 'CRITICAL'
+             : s.by_severity?.high > 0     ? 'HIGH'
+             : s.by_severity?.medium > 0   ? 'MEDIUM'
+             : s.vulnerable > 0 || s.exposed > 0 ? 'LOW' : 'CLEAN';
+
+  const riskColors = {CRITICAL:'#f87171',HIGH:'#fb923c',MEDIUM:'#fbbf24',LOW:'#34d399',CLEAN:'#34d399'};
+  const riskCol = riskColors[risk] || '#94a3b8';
+
+  const bySev = s.by_severity || {};
+  let badges = '';
+  if (bySev.critical > 0) badges += `<span class="rbadge critical">${bySev.critical} Critical</span>`;
+  if (bySev.high     > 0) badges += `<span class="rbadge high">${bySev.high} High</span>`;
+  if (bySev.medium   > 0) badges += `<span class="rbadge medium">${bySev.medium} Medium</span>`;
+  if (bySev.low      > 0) badges += `<span class="rbadge low">${bySev.low} Low</span>`;
+  if (!badges) badges = `<span class="rbadge clean">✓ Clean</span>`;
+
+  const date = scan.started
+    ? new Date(scan.started).toLocaleString('en-GB')
+    : '—';
+
+  const card = document.createElement('div');
+  card.className = 'report-card';
+  card.dataset.scanId = scan.id;
+  card.dataset.risk = risk;
+  card.innerHTML = `
+    <div class="report-icon">📄</div>
+    <div class="report-info">
+      <div class="report-target">${esc(scan.target)}</div>
+      <div class="report-meta">
+        <span>🕐 ${esc(date)}</span>
+        <span>📊 ${s.total || 0} findings</span>
+        <span style="color:${riskCol};font-weight:600">⚠ ${risk}</span>
+      </div>
+      <div class="report-badges">${badges}</div>
+    </div>
+    <div class="report-actions">
+      <button class="btn-view" onclick="viewScan('${esc(scan.id)}')">View</button>
+      <button class="btn-dl" onclick="dlPdf('${esc(scan.id)}')">↓ PDF</button>
+    </div>`;
+  return card;
+}
+
+function renderAll() {
+  const scans = loadScans();
+  const listAll   = document.getElementById('reportsList');
+  const listVuln  = document.getElementById('reportsListVuln');
+  const listClean = document.getElementById('reportsListClean');
+  const empty     = document.getElementById('emptyState');
+
+  listAll.innerHTML = '';
+  listVuln.innerHTML = '';
+  listClean.innerHTML = '';
+
+  if (!scans.length) {
+    listAll.appendChild(empty);
+    // Update stats
+    document.getElementById('statsBar').style.display = 'none';
+    return;
+  }
+
+  // Stats
+  let totalCrit=0,totalHigh=0,totalMed=0,clean=0;
+  scans.forEach(s => {
+    const bySev = s.summary?.by_severity || {};
+    totalCrit += bySev.critical||0;
+    totalHigh += bySev.high||0;
+    totalMed  += bySev.medium||0;
+    if (!s.summary?.vulnerable && !s.summary?.exposed) clean++;
+  });
+  document.getElementById('statsBar').style.display = 'flex';
+  document.getElementById('stTotal').textContent = scans.length;
+  document.getElementById('stCrit').textContent  = totalCrit;
+  document.getElementById('stHigh').textContent  = totalHigh;
+  document.getElementById('stMed').textContent   = totalMed;
+  document.getElementById('stClean').textContent = clean;
+
+  let hasVuln = false, hasClean = false;
+  scans.forEach(scan => {
+    const cardAll   = renderCard(scan);
+    const cardVuln  = renderCard(scan);
+    const cardClean = renderCard(scan);
+    listAll.appendChild(cardAll);
+    const isVuln  = (scan.summary?.vulnerable||0) + (scan.summary?.exposed||0) > 0;
+    const isClean = !isVuln;
+    if (isVuln)  { listVuln.appendChild(cardVuln);   hasVuln = true; }
+    if (isClean) { listClean.appendChild(cardClean); hasClean = true; }
+  });
+
+  if (!hasVuln)  listVuln.innerHTML  = `<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">No vulnerable scans</div></div>`;
+  if (!hasClean) listClean.innerHTML = `<div class="empty"><div class="empty-icon">🎯</div><div class="empty-title">No clean scans yet</div></div>`;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function dlPdf(scanId) {
+  window.location.href = `/api/scan/${scanId}/pdf`;
+}
+
+function viewScan(scanId) {
+  const scans = loadScans();
+  const scan = scans.find(s => s.id === scanId);
+  if (!scan) return;
+
+  document.getElementById('modalTitle').textContent = scan.target;
+  const body = document.getElementById('modalBody');
+  const findings = scan.results || [];
+
+  if (!findings.length) {
+    body.innerHTML = '<div class="empty" style="padding:2rem"><div class="empty-title">No findings</div></div>';
+  } else {
+    body.innerHTML = findings.map((r, i) => {
+      const sev   = (r.severity||'info').toLowerCase();
+      const fix   = (r.fix||'').replace(/\n/g,'<br>');
+      const det   = esc(r.detail||'');
+      const ev    = r.evidence ? `<div style="margin:.35rem 0"><strong style="color:#94a3b8;font-size:.72rem">Evidence:</strong> <code style="font-family:var(--mono);font-size:.72rem;color:#60a5fa">${esc(r.evidence)}</code></div>` : '';
+      return `
+      <div class="m-finding">
+        <div class="m-fhdr" onclick="toggleMFinding(${i})">
+          <span class="m-sev ${sev}">${sev.toUpperCase()}</span>
+          <span class="m-name">${esc(r.test_name||r.test||'-')}</span>
+          <span style="font-family:var(--mono);font-size:.65rem;color:var(--txt3)">${esc(r.category||'')}</span>
+        </div>
+        <div class="m-body" id="mf${i}">
+          <div style="margin-bottom:.5rem">${det}</div>
+          ${ev}
+          <div class="m-fix">${fix}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function toggleMFinding(i) {
+  const el = document.getElementById('mf'+i);
+  el.classList.toggle('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PentestKit — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b12;--bg1:#0d1117;--bg2:#111820;--bg3:#161e2a;
+  --card:#0f1621;--card2:#141c28;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --txt:#e8eaf0;--txt2:#8b95a8;--txt3:#525e72;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-glow:rgba(59,130,246,.2);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --r:10px;--r-sm:6px;
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;
+  padding:0 2.5rem;height:60px;background:rgba(8,11,18,.9);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:.65rem;font-family:var(--mono);
+  font-size:.85rem;font-weight:600}
+.nav-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.nav-links{display:flex;gap:2rem;margin-left:auto;align-items:center}
+.nav-links a{font-size:.82rem;color:var(--txt2);font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--txt)}
+.nav-badge{font-family:var(--mono);font-size:.67rem;font-weight:600;
+  background:var(--accent-glow);border:1px solid rgba(59,130,246,.3);
+  color:var(--accent2);padding:.2rem .6rem;border-radius:20px}
+
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;padding-top:60px}
+
+/* Sidebar */
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);
+  padding:2rem 1.25rem;position:sticky;top:60px;height:calc(100vh - 60px);
+  overflow-y:auto}
+.sb-group{margin-bottom:1.75rem}
+.sb-group-title{font-family:var(--mono);font-size:.62rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--txt3);
+  padding:.25rem .5rem;margin-bottom:.4rem}
+.sb-link{display:block;font-size:.82rem;color:var(--txt2);padding:.42rem .75rem;
+  border-radius:var(--r-sm);transition:all .15s;border-left:2px solid transparent}
+.sb-link:hover{background:var(--card);color:var(--txt);text-decoration:none}
+.sb-link.active{background:var(--card);color:var(--accent2);
+  border-left-color:var(--accent)}
+
+/* Content */
+.content{padding:3rem 3.5rem;max-width:820px}
+.page-title{font-size:2rem;font-weight:700;margin-bottom:.5rem}
+.page-sub{font-size:1rem;color:var(--txt2);margin-bottom:3rem;line-height:1.6}
+
+h2{font-size:1.25rem;font-weight:600;margin:2.5rem 0 1rem;padding-top:.5rem;
+  border-top:1px solid var(--border);color:var(--txt)}
+h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .75rem;color:var(--accent2)}
+p{font-size:.9rem;color:var(--txt2);line-height:1.8;margin-bottom:1rem}
+ul,ol{padding-left:1.5rem;margin-bottom:1rem}
+li{font-size:.88rem;color:var(--txt2);line-height:1.8;margin-bottom:.2rem}
+li strong{color:var(--txt)}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+strong{color:var(--txt);font-weight:600}
+
+code{font-family:var(--mono);font-size:.82rem;background:var(--bg2);
+  border:1px solid var(--border);padding:.15rem .4rem;border-radius:3px;
+  color:var(--accent2)}
+pre{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.25rem 1.5rem;margin:1rem 0 1.5rem;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:.82rem;color:#94a3b8;line-height:1.7}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:.65rem;font-weight:700;
+  letter-spacing:.08em;padding:.2rem .55rem;border-radius:4px;margin-right:.3rem}
+.badge.critical{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.2)}
+.badge.high{background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.2)}
+.badge.medium{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.badge.low{background:rgba(52,211,153,.08);color:#34d399;border:1px solid rgba(52,211,153,.15)}
+.badge.info{background:rgba(148,163,184,.08);color:#94a3b8;border:1px solid rgba(148,163,184,.15)}
+
+.module-card{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.module-card h3{margin-top:0;margin-bottom:.5rem;color:var(--txt)}
+.module-card p{margin-bottom:.5rem;font-size:.85rem}
+.module-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+
+.callout{border-radius:var(--r-sm);padding:.85rem 1.1rem;margin:1.25rem 0;
+  font-size:.85rem;line-height:1.65}
+.callout.warn{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);color:#fde68a}
+.callout.info{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);color:#bfdbfe}
+.callout.danger{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);color:#fecaca}
+.callout-icon{font-size:1rem;margin-right:.5rem}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0 1.5rem;font-size:.84rem}
+th{background:var(--bg2);color:var(--txt3);font-family:var(--mono);font-size:.68rem;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:.6rem .85rem;text-align:left;border-bottom:1px solid var(--border2)}
+td{padding:.55rem .85rem;border-bottom:1px solid var(--border);color:var(--txt2);
+  vertical-align:top;line-height:1.6}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-icon">🛡</div> PentestKit
+  </div>
+  <div class="nav-links">
+    <a href="/">Scanner</a>
+    <a href="/docs" class="active">Docs</a>
+    <a href="/reports">Reports</a>
+    <span class="nav-badge"></span>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-group">
+      <div class="sb-group-title">Getting Started</div>
+      <a class="sb-link active" href="#overview">Overview</a>
+      <a class="sb-link" href="#install">Installation</a>
+      <a class="sb-link" href="#quickstart">Quick Start</a>
+      <a class="sb-link" href="#legal">Legal & Ethics</a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-group-title">Test Modules</div>
+      <a class="sb-link" href="#sqli">SQL Injection</a>
+      <a class="sb-link" href="#xss">XSS</a>
+      <a class="sb-link" href="#auth">Authentication</a>
+      <a class="sb-link" href="#lfi">Path Traversal / LFI</a>
+      <a class="sb-link" href="#headers">Header Injection</a>
+      <a class="sb-link" href="#http">HTTP Methods</a>
+      <a class="sb-link" href="#api">API Security</a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-group-title">Reports</div>
+      <a class="sb-link" href="#pdf">PDF Report</a>
+      <a class="sb-link" href="#severity">Severity Ratings</a>
+      <a class="sb-link" href="#fp">False Positive Prevention</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="page-title">Documentation</div>
+    <div class="page-sub">Everything you need to know about running PentestKit and interpreting results.</div>
+
+    <!-- OVERVIEW -->
+    <h2 id="overview">Overview</h2>
+    <p>PentestKit is an automated web application and API security scanner built around the <strong>OWASP Web Security Testing Guide</strong> and <strong>OWASP API Security Top 10</strong>. It runs seven test suites in parallel, streams results in real time, and produces a professional PDF pentest report.</p>
+    <p>Every test module is designed with <strong>false-positive prevention</strong> as a first-class concern: detections require positive confirmation signals, not just anomalous HTTP status codes.</p>
+    <div class="callout warn"><span class="callout-icon">⚠</span> <strong>Authorised use only.</strong> Only run scans against systems you own or have explicit written permission to test. Unauthorised scanning is illegal in most jurisdictions.</div>
+
+    <!-- INSTALL -->
+    <h2 id="install">Installation</h2>
+    <pre><code># 1. Create and activate a virtual environment
+python -m venv venv
+source venv/bin/activate       # Linux / macOS
+venv\Scripts\activate          # Windows
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Start the scanner
+python app.py</code></pre>
+    <p>Open <code>http://localhost:5000</code> in your browser.</p>
+    <h3>Requirements</h3>
+    <ul>
+      <li>Python 3.9 or higher</li>
+      <li><code>flask</code> — web framework</li>
+      <li><code>requests</code> — HTTP client</li>
+      <li><code>beautifulsoup4</code> — HTML parsing</li>
+      <li><code>colorama</code> — terminal output</li>
+      <li><code>fpdf2</code> — PDF generation</li>
+    </ul>
+
+    <!-- QUICKSTART -->
+    <h2 id="quickstart">Quick Start</h2>
+    <ol>
+      <li>Enter the target URL in the input box on the home page.</li>
+      <li>Click <strong>Start Scan</strong> — results stream in real time as each module completes.</li>
+      <li>When the scan finishes, the <strong>dashboard</strong> appears automatically showing all findings, severity breakdown, and category breakdown.</li>
+      <li>Click <strong>↓ Download PDF Report</strong> to get the full professional pentest report.</li>
+    </ol>
+    <div class="callout info"><span class="callout-icon">ℹ</span> Scans typically take 1–5 minutes depending on target responsiveness, number of forms/parameters, and whether time-based SQL injection payloads are triggered.</div>
+
+    <!-- LEGAL -->
+    <h2 id="legal">Legal & Ethics</h2>
+    <p>Using this tool against systems without written authorisation is a criminal offence under laws including the Computer Fraud and Abuse Act (USA), Computer Misuse Act (UK), and equivalent legislation in most countries.</p>
+    <p><strong>Before scanning any target:</strong></p>
+    <ul>
+      <li>Obtain written authorisation from the system owner.</li>
+      <li>Define the scope of the assessment (which hosts, which paths).</li>
+      <li>Agree on timing (maintenance windows, business hours).</li>
+      <li>Ensure you have a method to stop the scan immediately if needed.</li>
+    </ul>
+
+    <!-- MODULES -->
+    <h2 id="sqli">SQL Injection</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Error-based, boolean-based blind, time-based blind, and UNION-based SQL injection across all GET parameters found on the target page (via crawling) and all HTML form fields.</p>
+      <div class="module-meta">
+        <span class="badge critical">Critical</span>
+        <span class="badge">Error-based</span>
+        <span class="badge">Boolean blind</span>
+        <span class="badge">Time-based blind</span>
+        <span class="badge">UNION-based</span>
+      </div>
+    </div>
+    <h3>False-positive prevention</h3>
+    <ul>
+      <li><strong>Error-based:</strong> DB error pattern must be absent from the baseline response. The response must differ from the baseline.</li>
+      <li><strong>Boolean-based:</strong> Requires ≥ 3 consistent true/false pairs (out of 5) each with length difference &gt; 80 chars.</li>
+      <li><strong>Time-based:</strong> Delay must exceed threshold on <em>3 consecutive requests</em>. Baseline is measured 3 times before testing.</li>
+      <li><strong>UNION-based:</strong> Column count confirmed via ORDER BY before attempting UNION; probe string must appear unescaped in response.</li>
+    </ul>
+
+    <h2 id="xss">Cross-Site Scripting (XSS)</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Reflected XSS in URL parameters and form fields, stored XSS via form submission with persistence check, and DOM-based XSS via inline script sink/source analysis.</p>
+      <div class="module-meta">
+        <span class="badge high">High</span>
+        <span class="badge critical">Critical (Stored)</span>
+        <span class="badge">Reflected</span>
+        <span class="badge">Stored</span>
+        <span class="badge">DOM</span>
+      </div>
+    </div>
+    <h3>False-positive prevention</h3>
+    <ul>
+      <li>A unique nonce is embedded in each payload — the nonce must appear in the response to confirm this specific request triggered the reflection.</li>
+      <li>HTML encoding is checked: <code>&lt;script&gt;</code> vs <code>&amp;lt;script&amp;gt;</code> are treated differently.</li>
+      <li>CSP is checked — findings are downgraded to Medium if a strong CSP is present.</li>
+      <li>DOM sinks are only flagged as High if a user-controllable source (<code>location.search</code>, <code>document.referrer</code>, etc.) is also present in the same script.</li>
+    </ul>
+
+    <h2 id="auth">Authentication & Access Control</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Default credentials, sensitive file exposure, JWT algorithm confusion (alg=none), account enumeration via error messages, and brute-force rate limiting.</p>
+      <div class="module-meta">
+        <span class="badge critical">Critical</span>
+        <span class="badge high">High</span>
+        <span class="badge">Default creds</span>
+        <span class="badge">JWT</span>
+        <span class="badge">Sensitive paths</span>
+        <span class="badge">Rate limiting</span>
+      </div>
+    </div>
+    <h3>Sensitive path detection</h3>
+    <ul>
+      <li>A baseline 404 length is measured first — paths returning responses within 50 bytes of the 404 baseline are not flagged.</li>
+      <li>For known file types (<code>.env</code>, <code>.git/config</code>, <code>wp-config.php</code>, etc.), a <strong>content signature</strong> must match — a 200 response is not enough on its own.</li>
+    </ul>
+
+    <h2 id="lfi">Path Traversal / LFI</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Directory traversal via file-related GET parameters and form fields. Tests multiple encoding variants (URL, double-encode, null byte) per payload.</p>
+      <div class="module-meta">
+        <span class="badge critical">Critical</span>
+        <span class="badge">../</span>
+        <span class="badge">URL encoded</span>
+        <span class="badge">Double encoded</span>
+        <span class="badge">Null byte</span>
+      </div>
+    </div>
+    <h3>File signatures required</h3>
+    <p>A finding is only raised if a known file signature (<code>root:x:0:0:</code>, <code>[fonts]</code>, <code>HTTP_USER_AGENT=</code>, etc.) appears in the response body <em>and</em> was absent from the baseline response.</p>
+
+    <h2 id="headers">Header Injection & Redirects</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Open redirect via common redirect parameters, CRLF injection in path/query, Host header injection via X-Forwarded-Host, and HSTS configuration quality.</p>
+      <div class="module-meta">
+        <span class="badge medium">Medium</span>
+        <span class="badge high">High</span>
+        <span class="badge">Open redirect</span>
+        <span class="badge">CRLF</span>
+        <span class="badge">Host injection</span>
+        <span class="badge">HSTS</span>
+      </div>
+    </div>
+
+    <h2 id="http">HTTP Methods & Security Headers</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>Dangerous HTTP methods (TRACE/DEBUG/TRACK), CORS misconfiguration across 5 origin variants, missing/weak security headers, and insecure cookie flags.</p>
+      <div class="module-meta">
+        <span class="badge high">High</span>
+        <span class="badge critical">Critical (CORS+creds)</span>
+        <span class="badge">CORS</span>
+        <span class="badge">CSP</span>
+        <span class="badge">TRACE/DEBUG</span>
+        <span class="badge">Cookies</span>
+      </div>
+    </div>
+    <h3>CORS precision</h3>
+    <p>Five origin variants are tested: arbitrary external, <code>null</code>, prefix bypass, suffix bypass, and subdomain bypass. A finding is only raised if the origin is genuinely reflected — not just if CORS headers are present.</p>
+
+    <h2 id="api">API Security (OWASP API Top 10)</h2>
+    <div class="module-card">
+      <h3>What is tested</h3>
+      <p>BOLA/IDOR, broken function-level auth, mass assignment, excessive data exposure, rate limiting, GraphQL introspection/batching, header-based auth bypass, and deprecated API version exposure.</p>
+      <div class="module-meta">
+        <span class="badge critical">Critical</span>
+        <span class="badge high">High</span>
+        <span class="badge">BOLA/IDOR</span>
+        <span class="badge">Mass assignment</span>
+        <span class="badge">GraphQL</span>
+        <span class="badge">Auth bypass</span>
+        <span class="badge">Rate limiting</span>
+      </div>
+    </div>
+    <p>API endpoints are discovered via <strong>JS source mining</strong> (scanning inline and external scripts for path strings) and standard path brute-force.</p>
+
+    <!-- PDF -->
+    <h2 id="pdf">PDF Report</h2>
+    <p>The PDF report is generated by <code>pdf_report.py</code> using <strong>fpdf2</strong>. It contains:</p>
+    <ul>
+      <li><strong>Cover page</strong> — target, date, overall risk rating, summary statistics, severity breakdown.</li>
+      <li><strong>Table of Contents</strong> — with findings index.</li>
+      <li><strong>Executive Summary</strong> — risk rating, finding counts, findings by category table.</li>
+      <li><strong>Methodology</strong> — description of each test module and anti-false-positive measures.</li>
+      <li><strong>Detailed Findings</strong> — one block per finding with category, severity, URL, detail, evidence, and remediation guidance.</li>
+      <li><strong>Remediation Summary</strong> — consolidated table of all actionable findings.</li>
+      <li><strong>Appendix</strong> — findings grouped by category.</li>
+    </ul>
+
+    <!-- SEVERITY -->
+    <h2 id="severity">Severity Ratings</h2>
+    <table>
+      <tr><th>Severity</th><th>Description</th><th>Examples</th></tr>
+      <tr><td><span class="badge critical">Critical</span></td><td>Direct, immediate risk of full compromise or data loss</td><td>SQLi, stored XSS, RCE, JWT forgery, default admin creds</td></tr>
+      <tr><td><span class="badge high">High</span></td><td>Significant security risk requiring prompt remediation</td><td>Reflected XSS, BOLA, CORS+creds, TRACE enabled, insecure session cookies</td></tr>
+      <tr><td><span class="badge medium">Medium</span></td><td>Moderate risk — should be addressed in next release cycle</td><td>Open redirect, missing CSP, weak HSTS, account enumeration</td></tr>
+      <tr><td><span class="badge low">Low</span></td><td>Low direct risk but indicates security hygiene issues</td><td>Server header disclosure, weak HSTS max-age, missing Referrer-Policy</td></tr>
+      <tr><td><span class="badge info">Info</span></td><td>Informational — no direct vulnerability</td><td>Auth-protected endpoints, CORS wildcard on public API</td></tr>
+    </table>
+
+    <!-- FALSE POSITIVES -->
+    <h2 id="fp">False Positive Prevention</h2>
+    <p>Every test module implements specific anti-false-positive measures. The general principles are:</p>
+    <ul>
+      <li><strong>Baseline comparison:</strong> Every injected request is compared against a baseline safe request. Anomalies in the baseline itself suppress the finding.</li>
+      <li><strong>Content signatures:</strong> Sensitive file detections require content patterns, not just HTTP 200.</li>
+      <li><strong>Confirmation:</strong> Time-based SQLi requires 3 consistent delays; boolean SQLi requires ≥ 3 of 5 payload pairs to show consistent divergence.</li>
+      <li><strong>Context-awareness:</strong> XSS detections check whether the payload lands in HTML, attributes, or JS context and whether CSP would block execution.</li>
+      <li><strong>Soft-404 detection:</strong> Paths are compared against a baseline 404 response length to avoid flagging generic "not found" pages returned with HTTP 200.</li>
+    </ul>
+    <div class="callout info"><span class="callout-icon">ℹ</span> Despite all precautions, automated scanners can produce false positives and false negatives. All findings should be manually verified before inclusion in a final security report.</div>
+  </main>
+</div>
+<script>
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('h2[id],h3[id]');
+const links = document.querySelectorAll('.sb-link');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const match = document.querySelector(`.sb-link[href="#${e.target.id}"]`);
+      if (match) match.classList.add('active');
+    }
+  });
+}, {rootMargin: '-20% 0px -70% 0px'});
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
