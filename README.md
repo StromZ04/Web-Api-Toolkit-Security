@@ -1,6 +1,6 @@
 # PentestKit — Security Scanner Web App
 
-Real-time web application & API security scanner with live dashboard and professional PDF reports.
+Real-time web application & API security scanner with live dashboard and pdf reports.
 
 ## Setup
 
